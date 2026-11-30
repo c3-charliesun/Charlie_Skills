@@ -48,8 +48,11 @@ If it's there, skip adding it: don't rewrite or duplicate the entry.
 Every paragraph is **Normal text** (no headings), with no extra paragraph spacing:
 
 ```
-Interaction-as-a-Judge          <- the paper's title: bold, underlined, blue (rgb 0.067/0.333/0.8),
+Interaction-as-a-Judge - 11/29/2026
+                                <- the paper's title: bold, underlined, blue (rgb 0.067/0.333/0.8),
                                    linked to the paper (prefer arxiv.org/abs/<id>). No separate link line.
+                                   Then, on the same line in plain text (not bold, not linked), " - "
+                                   and the date we started reading the paper (today, MM/DD/YYYY).
 <~100-word abstract>            <- one plain paragraph, right under the title (no "Abstract" label)
                                 <- one empty paragraph (separates this entry from the next one)
 ```
@@ -62,7 +65,9 @@ No `Notes` label yet: it's added only when Charlie gives the first note for this
 - If the doc's existing entries look different from this (Charlie may restyle them), match the most
   recent entry instead of this template.
 - After inserting, set the title's text style (bold, underline, color, link) on the title only, and
-  reset any bold/link the new paragraphs picked up from the paragraph before them. Read the doc back
+  reset any bold/link the new paragraphs picked up from the paragraph before them (the " - date"
+  suffix stays plain).
+- If the paper already has an entry with no date, leave it alone; don't add one. Read the doc back
   and check the entry.
 
 ## Notes during the session
