@@ -5,8 +5,8 @@ description: >-
   Engineering Research Paper"): motivation, proposed solution, evaluation, analysis, contributions,
   future directions, open questions, take-away. Answers ONE question at a time and waits for Charlie
   to say "ok" before moving to the next. Logs each paper (title, link, a ~100-word plain-English
-  abstract) in Charlie's "Paper reading" Google Doc, and adds short numbered notes there whenever
-  Charlie says "notes: ...". Use when Charlie invokes /read-paper or asks for help reading,
+  abstract) in Charlie's "Paper reading" Google Doc, adds short numbered notes there whenever
+  Charlie says "notes: ...", and keeps a queue of papers to read next ("queue: <link>"). Use when Charlie invokes /read-paper or asks for help reading,
   understanding or digesting a paper. Takes a PDF path, an arXiv/URL link, or pasted text.
 ---
 
@@ -17,7 +17,10 @@ Based on William G. Griswold, "How to Read an Engineering Research Paper"
 
 ## Step 0: get the paper
 
-- If no paper came with the invocation, ask for one (PDF path, URL, arXiv id, or pasted text) and stop.
+- If no paper came with the invocation, read the doc's **Queue** (see "The queue" below). If it has
+  papers, name the first one and ask: "Start with <title>, or give me another paper?" If it's empty,
+  ask for a paper (PDF path, URL, arXiv id, or pasted text). Either way, stop and wait.
+- When starting a paper that's in the queue, remove it from the queue.
 - Read the **whole** paper before answering anything. For a PDF, read every page (in chunks if long).
   For arXiv, prefer the PDF or HTML full text, not just the abstract page. If the PDF can't be read
   locally (no `pdftoppm`), the arXiv HTML version (`https://arxiv.org/html/<id>`) works. When turning
@@ -48,10 +51,10 @@ Every paragraph is **Normal text** (no headings), with no extra paragraph spacin
 Interaction-as-a-Judge          <- the paper's title: bold, underlined, blue (rgb 0.067/0.333/0.8),
                                    linked to the paper (prefer arxiv.org/abs/<id>). No separate link line.
 <~100-word abstract>            <- one plain paragraph, right under the title (no "Abstract" label)
-                                <- one empty paragraph
-Notes                           <- plain label
                                 <- one empty paragraph (separates this entry from the next one)
 ```
+
+No `Notes` label yet: it's added only when Charlie gives the first note for this paper (see below).
 
 - The abstract is about **100 words** (90 to 110), in plain English and in your own words, not a copy
   or paraphrase of the paper's abstract. Cover the problem, the idea, how it's tested and the key
@@ -67,7 +70,10 @@ Notes                           <- plain label
 At any point Charlie may say something like `notes: we can use this dataset for mybench`. When that
 happens:
 
-- Add it to the **numbered list** (`NUMBERED_DECIMAL_ALPHA_ROMAN`: 1., 2., ...) right under this
+- If this paper has no `Notes` section yet (first note), add one right after the abstract: one empty
+  paragraph, a plain `Notes` label, then the numbered list, then one empty paragraph. Never add an
+  empty `Notes` section.
+- Otherwise add it to the **numbered list** (`NUMBERED_DECIMAL_ALPHA_ROMAN`: 1., 2., ...) under this
   paper's `Notes` label. Append to the existing list so the numbering continues. If the list still
   holds placeholder items (`XXX`), replace the first placeholder with the note and delete the
   leftover placeholders.
@@ -80,6 +86,20 @@ happens:
 - Keep the empty paragraph after the list, so entries stay separated.
 - Reply with one line showing the item(s) you added, then **carry on with the current question**.
   A note is not an "ok": don't move to the next question. Re-show the "Next:" line.
+
+## The queue
+
+Papers waiting to be read live in a **Queue** section at the top of the doc, right under the doc
+title: a plain `Queue` label, then a numbered list (one paper per item: its title linked to the
+paper, or just the link), then one empty paragraph before the first paper entry. Charlie may add
+items by hand.
+
+- When Charlie says something like `queue: <link>` (one or more papers), add each to the end of the
+  list (look up the title for arXiv links), unless it's already queued or already has an entry. Reply
+  in one line, then carry on where you were (re-show the "Next:" line if mid-paper).
+- When a paper is started, delete its queue item. If the list becomes empty, keep the `Queue` label
+  and the empty paragraph after it.
+- If the `Queue` section is missing, recreate it in that spot.
 
 ## The core rule: one question per turn
 
@@ -147,5 +167,6 @@ happens:
 
 ## After Q8
 
-Offer, in one line, any of: how this paper relates to others in the notes doc, or a second pass on
-any question.
+Read the queue, then ask in one or two lines: continue with the next queued paper (name it), or
+give a different paper? If the queue is empty, just ask for the next paper. Also offer, briefly: how
+this paper relates to others in the notes doc, or a second pass on any question.
