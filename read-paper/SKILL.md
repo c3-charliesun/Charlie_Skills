@@ -53,12 +53,23 @@ Interaction-as-a-Judge - 11/29/2026
                                    linked to the paper (prefer arxiv.org/abs/<id>). No separate link line.
                                    Then, on the same line in plain text (not bold, not linked), " - "
                                    and the date we started reading the paper (today, MM/DD/YYYY).
-<~100-word abstract>            <- one plain paragraph, right under the title (no "Abstract" label)
+Methodology · Tang et al. · Aug 2026
+                                <- one plain line: paper type · authors · first publish date
+<~100-word abstract>            <- one plain paragraph, right under that line (no "Abstract" label)
                                 <- one empty paragraph (separates this entry from the next one)
 ```
 
 No `Notes` label yet: it's added only when Charlie gives the first note for this paper (see below).
 
+- The info line has three parts joined by " · ":
+  - **Paper type**, one of: `Methodology` (proposes a method, tool or measure), `Findings` (an
+    empirical study whose main result is what it measures), `Benchmark` (a dataset or benchmark),
+    `System`, `Survey`, `Position`. If it mixes two, name the main one and add the other in
+    parentheses, e.g. `Methodology (with user study)`.
+  - **Authors**: first author's surname + "et al." for three or more authors; both surnames for two
+    ("Hassan & White"); the surname for one.
+  - **First publish date**: month and year of the first public version (arXiv v1, or the
+    venue/journal date), e.g. `Aug 2026`. Not the date of the latest version.
 - The abstract is about **100 words** (90 to 110), in plain English and in your own words, not a copy
   or paraphrase of the paper's abstract. Cover the problem, the idea, how it's tested and the key
   numbers in a few sentences.
