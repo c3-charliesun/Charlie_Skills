@@ -2,7 +2,8 @@
 name: charlie-pipeline
 description: >-
   Drive a change from intake to an open PR — present a run plan, and once approved run unattended:
-  implement on a fresh worktree, self-review with /code-review high, fix, commit, push, open a PR, then
+  implement on a fresh worktree, self-review with /code-review high in rounds (fixing everything each
+  round) until a round finds no blocking issues, commit, push, open a PR, then
   start the dev server and stop for Charlie's review. On Charlie's say-so, squash-merge the PR. For the
   two MyBench repos (MyBench-client, MyBench-web) it also tracks the work on the Jira board: finds or
   creates the ticket, moves it to In Progress, In Review and Done. Any other repo gets no ticket. Use
@@ -85,8 +86,13 @@ branch off `origin/<base>` (Rule 3) **inside the repo's hidden `.claude/worktree
 folder next to the repo in `~/Code/`. Implement there and verify it works (build, tests, lint as the
 repo provides). Don't stop to check in — carry straight on to Step 5.
 
-**5. Self-review, fix, commit, push.** Run Claude's `/code-review high` on the diff, fix every issue it
-surfaces, then commit and push everything.
+**5. Self-review in rounds, fix, commit, push.** Review the diff in rounds. Each round: run Claude's
+`/code-review high` on the current diff, then fix **everything** it surfaces (blocking or not) and
+re-verify (build, tests, lint). Start another round after any round that found a blocking issue
+(a correctness bug, crash, security hole, broken build/test, or anything that would break existing
+behaviour). Stop as soon as a round finds **no blocking issues**; fix any non-blocking findings from that
+last round too. There is no fixed number of rounds: it may be 1, it may be 20. Then commit and push
+everything. Keep a short log (round count, what each round fixed) for the Step 7 summary.
 
 **6. Open the PR.** Regular (non-draft) PR, no reviewers, assignee = Charlie, title/body per Rule 3. *(Jira)* Put a link to
 the ticket in the body, and once the PR is open, transition the ticket to **"In Review"** (same
@@ -99,7 +105,7 @@ Start the repo's dev server from the Step 4 worktree on **review ports the lanes
 8900-8949 and site/frontend port in 5300-5349 (pick the first free one; the harness lanes use 4341-4357, 5185-5198
 and 8811-8827, and a busy lane port blocks their runs and pushes). Point the frontend at that backend port. Share
 it with `devshare <port>`, and post in chat: the `https://…ts.net:<port>` URL, the PR link, the ticket link *(Jira)*, and
-a short summary of what changed and what the self-review fixed. (Repo has no dev server → skip starting
+a short summary of what changed and what the self-review fixed (how many rounds, and what each fixed). (Repo has no dev server → skip starting
 one and just post the rest.) Then **stop** and wait. No build polling; do not schedule a wakeup.
 - Charlie asks for changes → make them, commit, push (see *Later pushes*), let the dev server reload,
   and stop again at this gate.
