@@ -26,8 +26,10 @@ Based on William G. Griswold, "How to Read an Engineering Research Paper"
   locally (no `pdftoppm`), the arXiv HTML version (`https://arxiv.org/html/<id>`) works. When turning
   HTML into text, keep each `<math>` tag's `alttext`: many of the numbers live there.
 - Then add the paper to the notes doc (Step 1) **before** the first "ok".
-- Then send one short line: the paper's title and authors, a note that it's in the notes doc (or was
-  already there), and "Ready. Say ok to start with Question 1." Do not answer any question yet.
+- Then send a short message: the paper's title, **every author's full name** (never "et al." or
+  surnames only), a **link to the paper's PDF** (for arXiv, `https://arxiv.org/pdf/<id>`), a note
+  that it's in the notes doc (or was already there), and "Ready. Say ok to start with Question 1."
+  Do not answer any question yet.
 
 ## Step 1: the notes doc
 
