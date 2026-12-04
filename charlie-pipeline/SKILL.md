@@ -4,7 +4,8 @@ description: >-
   Drive a change from intake to an open PR — present a run plan, and once approved run unattended:
   implement on a fresh worktree, self-review with /code-review high in rounds (fixing everything each
   round) until a round finds no blocking issues, commit, push, open a PR, then
-  start the dev server and stop for Charlie's review. On Charlie's say-so, squash-merge the PR. For the
+  start the dev server and stop for Charlie's review. After the plan is approved, Steps 4–7 run in a
+  background worker so Charlie can plan the next change meanwhile. On Charlie's say-so, squash-merge the PR. For the
   two MyBench repos (MyBench-client, MyBench-web) it also tracks the work on the Jira board: finds or
   creates the ticket, moves it to In Progress, In Review and Done. Any other repo gets no ticket. Use
   when Charlie starts work on a ticket or describes a change to ship. Invoke with a Jira id or a
@@ -15,6 +16,10 @@ description: >-
 
 Single-invocation pipeline: intake → ticket (MyBench repos only, Step 0) → plan → implement → self-review → push → open PR → dev
 server. Pause at the two 🔒 gates (run plan, final review) for explicit approval.
+
+**Two roles.** The main session (the one talking to Charlie) does Steps 0–3. Once the plan is approved it
+hands Steps 4–7 to a **background worker** (see *Hand-off*) and goes straight back to Charlie, so he can
+plan the next change while this one is built. Several workers may run at once, one per approved plan.
 
 ## Step 0: Jira or no Jira
 
@@ -44,7 +49,8 @@ description points to; check with `git remote get-url origin`). That decides the
    Everything between runs unattended: creating tickets, transitioning them, implementing, self-review,
    committing, pushing, and opening the PR all proceed without asking.
    Report each with a link right after doing it — ungated means unblocking, not silent, so Charlie can
-   still follow the trail.
+   still follow the trail. (A worker can't post in chat: it puts these links in its final report, and
+   the main session relays them.)
 2. *(Jira)* **Jira = Atlassian MCP.** Every ticket operation — read, search, create, update, transition, comment,
    link — goes through the Atlassian MCP tools (`getJiraIssue`, `searchJiraIssuesUsingJql`,
    `createJiraIssue`, `editJiraIssue`, `getTransitionsForJiraIssue` → `transitionJiraIssue`,
@@ -79,6 +85,34 @@ the ticket (if any), Charlie's description and context, and propose a default wh
 - **What to iterate on:** what you'll try more than once and how you'll decide (if anything).
 - **How it fits:** related tickets, other repos or lanes, and what it must not break.
 - **When you'll stop and ask him** (beyond the two gates), and **what you'll decide alone**.
+
+**Hand-off (main session, right after Charlie approves the plan).** Start a background worker with the
+Agent tool (`subagent_type: "general-purpose"`, name `pipeline-<TICKET-ID or slug>`). Its prompt is its
+only context, so include:
+- the path to this file (`~/.claude/skills/charlie-pipeline/SKILL.md`) and the instruction to read it and
+  run **Steps 4–7 exactly as written**, as the worker;
+- the approved run plan **verbatim**, with any changes Charlie asked for while approving it;
+- the repo path, base branch, mode, and ticket id and link *(Jira)* or the slug;
+- the worker rules below.
+
+Then tell Charlie in one line that `pipeline-<id>` is running, and carry on with him: a new plan, questions,
+anything. Don't touch a running worker's worktree, branch or dev server yourself. If the Agent tool isn't
+available, say so and run Steps 4–7 in this session as before.
+
+**Worker rules** (put them in the worker's prompt):
+- Never wait for Charlie: you can't talk to him. When the plan says to stop and ask, or you're truly
+  blocked, end your turn with a report that starts `QUESTION:`, saying what you've done so far and
+  the exact question. The answer comes back as a message to you, and you continue from there.
+- Your final report is all Charlie will see, so include every link Rule 1 asks for (ticket transitions,
+  PR), plus everything Step 7 posts.
+- Pick ports at the moment you start the dev server. Another worker may hold the first free one.
+- In Step 7's cleanup, stop only servers older than a day; never stop another running worker's server.
+
+**Main session, when a worker reports back.**
+- On a `QUESTION:`, ask Charlie, then pass his answer to the same worker with SendMessage.
+- At Step 7, post the worker's report: dev server URL, PR, ticket, review summary.
+- Charlie's Step 7 replies (changes, or "merge") go to the **same worker** by SendMessage, so it keeps its
+  context. Name the worker if more than one is waiting at Step 7.
 
 **4. Implement.** Fetch the latest base branch (`git fetch origin <base>`), then create a new worktree +
 branch off `origin/<base>` (Rule 3) **inside the repo's hidden `.claude/worktrees/` folder**, e.g.
