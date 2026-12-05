@@ -150,6 +150,9 @@ items by hand.
 - *Technical problem*: why the people problem has no easy solution.
 - *Why previous solutions fall short.*
 - *Research question*: the specific question the paper sets out to answer, distilled from the above.
+  Say which kind it is. If the paper states its RQs, write "The paper states:" and quote each one
+  exactly (with its section), then a plain-English gloss if needed. If it doesn't, write "Not
+  stated; my inference:" and give your distilled version.
 
 **Q2. The proposed solution.** The idea or hypothesis.
 - What is it, in plain terms?
