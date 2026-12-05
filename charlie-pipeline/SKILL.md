@@ -3,7 +3,7 @@ name: charlie-pipeline
 description: >-
   Drive a change from intake to an open PR — present a run plan, and once approved run unattended:
   implement on a fresh worktree, self-review with /code-review high in rounds (fixing everything each
-  round) until a round finds no blocking issues, commit, push, open a PR, then
+  round) until a round finds no blocking issues or 10 rounds have run, commit, push, open a PR, then
   start the dev server and stop for Charlie's review. After the plan is approved, Steps 4–7 run in a
   background worker so Charlie can plan the next change meanwhile. On Charlie's say-so, squash-merge the PR. For the
   two MyBench repos (MyBench-client, MyBench-web) it also tracks the work on the Jira board: finds or
@@ -124,9 +124,12 @@ repo provides). Don't stop to check in — carry straight on to Step 5.
 `/code-review high` on the current diff, then fix **everything** it surfaces (blocking or not) and
 re-verify (build, tests, lint). Start another round after any round that found a blocking issue
 (a correctness bug, crash, security hole, broken build/test, or anything that would break existing
-behaviour). Stop as soon as a round finds **no blocking issues**; fix any non-blocking findings from that
-last round too. There is no fixed number of rounds: it may be 1, it may be 20. Then commit and push
-everything. Keep a short log (round count, what each round fixed) for the Step 7 summary.
+behaviour). Stop as soon as a round finds **no blocking issues**, or after **round 10**, whichever comes
+first; fix everything the last round found too. So it may be 1 round, and it is at most 10. If round 10
+still found blocking issues, fix them and carry on (commit, push, PR) as usual, but say in the Step 7
+summary that the cap was hit and list round 10's blocking issues (fixed, but their fixes not re-reviewed), so Charlie can judge them at the final
+review. Then commit and push everything. Keep a short log (round count, what each round fixed) for the
+Step 7 summary.
 
 **6. Open the PR.** Regular (non-draft) PR, no reviewers, assignee = Charlie, title/body per Rule 3. *(Jira)* Put a link to
 the ticket in the body, and once the PR is open, transition the ticket to **"In Review"** (same
