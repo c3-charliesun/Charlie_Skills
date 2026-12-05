@@ -121,14 +121,16 @@ folder next to the repo in `~/Code/`. Implement there and verify it works (build
 repo provides). Don't stop to check in — carry straight on to Step 5.
 
 **5. Self-review in rounds, fix, commit, push.** Review the diff in rounds. Each round: run Claude's
-`/code-review high` on the current diff, then fix **everything** it surfaces (blocking or not) and
-re-verify (build, tests, lint). Start another round after any round that found a blocking issue
+`/code-review high` on the current diff, then fix **everything** it surfaces (blocking or not). Don't run
+the build, tests or lint between rounds: they're slow, and the full check runs once at the end. Start another round after any round that found a blocking issue
 (a correctness bug, crash, security hole, broken build/test, or anything that would break existing
 behaviour). Stop as soon as a round finds **no blocking issues**, or after **round 10**, whichever comes
 first; fix everything the last round found too. So it may be 1 round, and it is at most 10. If round 10
 still found blocking issues, fix them and carry on (commit, push, PR) as usual, but say in the Step 7
 summary that the cap was hit and list round 10's blocking issues (fixed, but their fixes not re-reviewed), so Charlie can judge them at the final
-review. Then commit and push everything. Keep a short log (round count, what each round fixed) for the
+review. Once the rounds are done, run the full check once (build, tests, lint as the repo provides) and fix
+anything that fails until it all passes; mention any such fixes in the Step 7 summary, since no review
+round saw them. Then commit and push everything. Keep a short log (round count, what each round fixed) for the
 Step 7 summary.
 
 **6. Open the PR.** Regular (non-draft) PR, no reviewers, assignee = Charlie, title/body per Rule 3. *(Jira)* Put a link to
