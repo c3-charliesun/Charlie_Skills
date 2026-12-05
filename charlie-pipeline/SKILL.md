@@ -117,8 +117,8 @@ available, say so and run Steps 4–7 in this session as before.
 **4. Implement.** Fetch the latest base branch (`git fetch origin <base>`), then create a new worktree +
 branch off `origin/<base>` (Rule 3) **inside the repo's hidden `.claude/worktrees/` folder**, e.g.
 `git worktree add <repo>/.claude/worktrees/<TICKET-ID or slug> -b <branch> origin/<base>`. Never put it in a
-folder next to the repo in `~/Code/`. Implement there and verify it works (build, tests, lint as the
-repo provides). Don't stop to check in — carry straight on to Step 5.
+folder next to the repo in `~/Code/`. Implement there. Don't run the build, tests or lint yet: they run
+once, at the end of Step 5. Don't stop to check in — carry straight on to Step 5.
 
 **5. Self-review in rounds, fix, commit, push.** Review the diff in rounds. Each round: run Claude's
 `/code-review high` on the current diff, then fix **everything** it surfaces (blocking or not). Don't run
